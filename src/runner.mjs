@@ -6,8 +6,9 @@ import {createRunDir, keepArtifact, writeJson, readJson} from './store.mjs';
 import {synthetic} from './adapters/synthetic.mjs';
 import {sovaroll} from './adapters/sovaroll.mjs';
 import {deepchord} from './adapters/deepchord.mjs';
+import {local} from './adapters/local.mjs';
 
-export const ADAPTER_IMPLS = {synthetic, sovaroll, deepchord};
+export const ADAPTER_IMPLS = {synthetic, local, sovaroll, deepchord};
 export const VERSION = '0.1.0';
 
 export async function probeAll(job) {

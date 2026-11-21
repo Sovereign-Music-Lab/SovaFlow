@@ -35,7 +35,7 @@ The contract is how SovaFlow stays honest. It separates six things that automati
 | `id` | 1–64 of `A–Z a–z 0–9 . _ -`; part of the retry identity |
 | `intention.text` | required; `bars` optional 1–64; `feedbackHistory` is appended by `iterate` |
 | `adapters` | optional per-adapter settings; `sovaroll.url` must be a local address |
-| `steps` | 1–32 steps; unique `id`; `adapter` ∈ {synthetic, deepchord, sovaroll}; `action` must be supported by that adapter |
+| `steps` | 1–32 steps; unique `id`; `adapter` ∈ {synthetic, local, deepchord, sovaroll}; `action` must be supported by that adapter |
 | `steps[].input` | `"stepId:artifactKind"` referring to an **earlier** step (for example `sketch:midi`) |
 | `policy.maxIterations` | 1–20 (default 3) |
 | `policy.targetRating` | 1–5 (default 4) |
@@ -46,7 +46,8 @@ Supported actions:
 | Adapter | Actions |
 |---|---|
 | `synthetic` | `compose` (deterministic labelled MIDI sketch), `note` |
-| `deepchord` | `demo`, `compose`, `validate`, `feedback`, `logic-open` |
+| `local` | `file` (hash and keep a local file you name with an absolute `args.path`, so later steps use exactly those bytes) |
+| `deepchord` | `demo`, `compose`, `lead` (a sung melody over the form in `args.request`, any length), `harmony` (no-model chord-segment check of a whole song from the `deepchord.harmony-request/1` in `args.request`; its report is the step result), `validate`, `feedback`, `logic-open` |
 | `sovaroll` | `state`, `import-midi`, `command`, `export-midi`, `undo` |
 
 ## Record (`sovaflow.record/1`)

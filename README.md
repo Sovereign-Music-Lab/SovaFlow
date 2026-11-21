@@ -18,6 +18,7 @@ Version 0.1.0 runs on Node.js 22+ with **no dependencies**. A built-in synthetic
 - [Your daily routine](#your-daily-routine)
 - [Using the menu](#using-the-menu)
 - [Commands](#commands)
+- [The 12-command composition pipeline](#the-12-command-composition-pipeline)
 - [Connecting DeepChord and SovaRoll](#connecting-deepchord-and-sovaroll)
 - [Jobs and evidence (the contract)](#jobs-and-evidence-the-contract)
 - [Update or uninstall](#update-or-uninstall)
@@ -128,6 +129,38 @@ node bin/sovaflow.mjs status RUN
 
 Other commands: `validate FILE` (check a job/record), `resume RUN` (continue an interrupted run; finished edits are never applied twice), `cancel RUN` (stop before the next step), `where` (show the runs folder), `remove-data --yes` (delete all SovaFlow runs).
 
+## The 12-command composition pipeline
+
+One spoken request goes down three branches and always ends as **editable MIDI that a person listens to and fixes**; `sovaflow iterate` turns the feedback into the next version. MIDI is editable notes. Sound, mix and finish are checked by a person listening.
+
+| # | Command | What it does | Needs |
+|---|---|---|---|
+| 1 | `deepchord demo --out DIR` | Fixed example MIDI without a model, to check the install | DeepChord |
+| 2 | `deepchord session --name NAME --bars 1-16` | Conversation: request → theory RAG → local LLM → checks → MIDI, keep revising | DeepChord + Ollama model |
+| 3 | `deepchord compose "TEXT" [--previous-run RUN]` | One sentence → MIDI; `--previous-run` revises an earlier result | DeepChord + Ollama model |
+| 4 | `deepchord song "TEXT" [--resume RUN]` | Experimental multitrack song: section/instrument plan → per-section generation → checks; `--resume` continues | DeepChord + Ollama model |
+| 5 | `/open` in a session · `deepchord logic open RUN` | Ask Logic to open the successful MIDI | Mac + Logic Pro |
+| 6 | `deepchord logic build RUN --out NEW.logicx --mcp-config C` | Save the MIDI as a new `.logicx` project | Mac + Logic + Logic MCP |
+| 7 | `deepchord logic edit PROJECT "tempo 92" --out COPY.logicx --mcp-config C` | Copy the project and set the tempo to a number | Mac + Logic + Logic MCP + model |
+| 8 | `deepchord logic edit-note PROJECT "..." --out COPY.logicx --mcp-config C` | Change one note's pitch, pedal events preserved | DeepChord's Logic extension (`deepchord logic setup`) |
+| 9 | `deepchord logic move-region PROJECT "..." --out COPY.logicx --mcp-config C` | Move one region to another whole bar | DeepChord's Logic extension |
+| 10 | `sovaflow run synthetic-loop` | Practise feedback and iteration with a synthetic 4-bar MIDI, no other app | Node.js only |
+| 11 | `sovaflow run deepchord-to-sovaroll` | DeepChord demo → imported as a SovaRoll track → MIDI export | DeepChord + running SovaRoll |
+| 12 | `sovaflow run deepchord-compose-loop` | compose → SovaRoll → open in Logic; feedback makes the next version | DeepChord + model + SovaRoll (+ Logic on a Mac) |
+
+Then for 10–12: `sovaflow feedback RUN --rating 1-5 --note "..." [--heard]` and `sovaflow iterate RUN`.
+
+Settings used by 2–4, 7–9 and 12 (nothing is substituted silently):
+
+```sh
+export DEEPCHORD_MODEL=gpt-oss:20b          # any tag from "ollama list"; or pass --model each time
+export SOVAFLOW_DEEPCHORD=/path/to/deepchord # only if "deepchord" is not on PATH
+export SOVAFLOW_SOVAROLL_URL=http://127.0.0.1:4317
+export SOVAFLOW_LOGIC_MCP_CONFIG=/path/to/logic.toml   # optional: Logic open also records what Logic shows
+```
+
+Steps 6–9 drive the Logic window: save your open Logic work first, leave the Mac on Logic for the few minutes they take, and switch the keyboard input source to ABC/U.S. A project copy is always written to a new path; the original is never changed.
+
 ## Connecting DeepChord and SovaRoll
 
 1. **SovaRoll**: start it as usual (it listens on `http://127.0.0.1:4317`). For another port, set `"adapters": {"sovaroll": {"url": "http://127.0.0.1:4318"}}` in the job or `SOVAFLOW_SOVAROLL_URL`.
@@ -141,7 +174,8 @@ What SovaFlow does with each app — and nothing more:
 | App | Actions | Safety |
 |---|---|---|
 | SovaRoll | `state`, `import-midi`, `command` (validated with SovaRoll's own dry run first), `export-midi`, `undo` (of an edit made in the same run) | Every write sends the expected revision and document ID; a changed project is never edited; each edit is one SovaRoll Undo step; undo refuses if someone else edited in between |
-| DeepChord | `demo`, `compose`, `validate`, `feedback`, `logic-open` | Uses only DeepChord's documented CLI; `compose` passes the previous iteration's run as `--previous-run` |
+| DeepChord | `demo`, `compose`, `lead`, `validate`, `feedback`, `logic-open` | Uses only DeepChord's documented CLI; `compose` and `lead` pass the previous iteration's run as `--previous-run`, your latest feedback note as the next request, and the model from `args.model` or `DEEPCHORD_MODEL`. `lead` writes a sung melody over a song form you supply (`args.request`), with no bar limit; on a next version DeepChord composes again only the sections the feedback names (or `args.sections`) and keeps the rest |
+| Local file | `file` | Reads a file you name by absolute path, records its hash and keeps a copy in the run, so a MIDI made by your own script can go into SovaRoll with evidence |
 | Logic Pro | via `deepchord logic open` only | Recorded as **accepted** at most: opening a file is not proof of import or sound |
 
 ## Jobs and evidence (the contract)

@@ -30,9 +30,16 @@ Runtime decision (2026-11-09, maintainer request "do SovaFlow design and tasks a
 
 - Bundled jobs no longer hard-code adapter defaults, so environment overrides work; explicit job settings retain priority. `npm test`: 11 passed. Real DeepChord demo and isolated SovaRoll server verified import and export.
 
+## Pipeline of 12 commands and the song flow (done 2026-11-17)
+
+- All 12 commands of the "composition pipeline" diagram were run on the maintainer's Mac with `gpt-oss:20b`; the table is in the README (en/ko). `tests/pipeline12.test.mjs` runs the three bundled jobs as shipped.
+- `deepchord-compose-loop` no longer ships a placeholder model: the model comes from `args.model` or `DEEPCHORD_MODEL`; `SOVAFLOW_LOGIC_MCP_CONFIG` is optional. From the second version on, the human's feedback note is the compose request (before, only the original text was sent again).
+- New `deepchord` action `lead` (a sung melody over a supplied form, no bar limit, revised from feedback) and new built-in adapter `local` with action `file` (hash and keep a local file so it can be imported with evidence). Contract docs updated in both languages.
+- Real run (F-005, partly): compose → SovaRoll import → Logic open reached verified / verified / accepted, and the second version followed the feedback. Listening was not done by the agent.
+
 ## Next (planned, not started)
 
-- **F-005 — real composition trial (human):** run `deepchord-compose-loop` with the maintainer's local model and Logic Pro; record which steps reached `verified`/`accepted` and the human's listening notes.
+- **F-005 — real composition trial (human):** the machine part ran on 2026-11-17 (above); still open: the human's listening notes recorded with `sovaflow feedback --heard`.
 - **F-006 — SovaRoll render step:** add `render-mix` using SovaRoll's render job API, copying the WAV as an artifact (still `not-verified` audibly).
 - **F-007 — job editor in the menu:** let a non-programmer create a job (intention text, bars, which apps) from the menu without editing JSON.
 - **F-008 — DeepChord session/edit operations:** consider `logic edit-note` / `move-region` (project copies) once their outputs are stable; keep project-copy semantics.

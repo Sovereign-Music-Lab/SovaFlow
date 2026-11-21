@@ -4,7 +4,7 @@
   "title": "Local-LLM composition with DeepChord → SovaRoll → (optional) Logic Pro, repeated with your feedback",
   "intention": {"text": "A warm eight-bar piano ballad in a slow tempo", "bars": 8},
   "steps": [
-    {"id": "compose", "adapter": "deepchord", "action": "compose", "args": {"model": "YOUR_INSTALLED_LOCAL_MODEL"}},
+    {"id": "compose", "adapter": "deepchord", "action": "compose", "args": {}},
     {"id": "import", "adapter": "sovaroll", "action": "import-midi", "input": "compose:midi", "args": {"name": "DeepChord composition.mid"}},
     {"id": "logic", "adapter": "deepchord", "action": "logic-open", "args": {"step": "compose"}}
   ],

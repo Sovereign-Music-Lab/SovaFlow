@@ -16,7 +16,8 @@ export const RUN_STATES = Object.freeze(['planned', 'running', 'completed', 'dry
 export const AUDIBLE_STATES = Object.freeze(['not-verified', 'human-heard']);
 export const ADAPTERS = Object.freeze({
   synthetic: ['compose', 'note'],
-  deepchord: ['demo', 'compose', 'validate', 'feedback', 'logic-open'],
+  local: ['file'],
+  deepchord: ['demo', 'compose', 'lead', 'harmony', 'validate', 'feedback', 'logic-open'],
   sovaroll: ['state', 'import-midi', 'command', 'export-midi', 'undo'],
 });
 

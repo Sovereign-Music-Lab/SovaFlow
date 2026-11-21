@@ -35,7 +35,7 @@
 | `id` | `A–Z a–z 0–9 . _ -` 1–64자. 재시도 식별자의 일부 |
 | `intention.text` | 필수. `bars`는 선택 1–64. `feedbackHistory`는 `iterate`가 덧붙임 |
 | `adapters` | 어댑터별 선택 설정. `sovaroll.url`은 로컬 주소만 |
-| `steps` | 1–32단계, 고유 `id`, `adapter` ∈ {synthetic, deepchord, sovaroll}, `action`은 그 어댑터가 지원해야 함 |
+| `steps` | 1–32단계, 고유 `id`, `adapter` ∈ {synthetic, local, deepchord, sovaroll}, `action`은 그 어댑터가 지원해야 함 |
 | `steps[].input` | **앞선** 단계를 가리키는 `"단계ID:결과물종류"`(예: `sketch:midi`) |
 | `policy.maxIterations` | 1–20(기본 3) |
 | `policy.targetRating` | 1–5(기본 4) |
@@ -46,7 +46,8 @@
 | 어댑터 | 작업 |
 |---|---|
 | `synthetic` | `compose`(결정적이고 합성 표시가 붙은 MIDI 스케치), `note` |
-| `deepchord` | `demo`, `compose`, `validate`, `feedback`, `logic-open` |
+| `local` | `file`(절대 경로 `args.path`로 지정한 로컬 파일을 해시와 함께 보관해 뒤 단계가 정확히 그 바이트를 쓰게 함) |
+| `deepchord` | `demo`, `compose`, `lead`(`args.request`의 곡 형식 위에 부르는 멜로디, 길이 제한 없음), `harmony`(`args.request`의 `deepchord.harmony-request/1`로 곡 전체 코드 구간을 모델 없이 검사, 보고서가 단계 결과), `validate`, `feedback`, `logic-open` |
 | `sovaroll` | `state`, `import-midi`, `command`, `export-midi`, `undo` |
 
 ## 기록 (`sovaflow.record/1`)
